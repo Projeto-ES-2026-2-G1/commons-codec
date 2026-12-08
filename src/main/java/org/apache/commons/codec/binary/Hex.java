@@ -20,6 +20,7 @@ package org.apache.commons.codec.binary;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 import org.apache.commons.codec.BinaryDecoder;
 import org.apache.commons.codec.BinaryEncoder;
@@ -89,12 +90,14 @@ public class Hex implements BinaryEncoder, BinaryDecoder {
      * @since 1.15
      */
     public static int decodeHex(final char[] data, final byte[] out, final int outOffset) throws DecoderException {
+        Objects.requireNonNull(data, "data");
+        Objects.requireNonNull(out, "out");
         final int len = data.length;
         if ((len & 1) != 0) {
             throw new DecoderException("Odd number of characters %,d.", len);
         }
         final int outLen = len >> 1;
-        if (out.length - outOffset < outLen) {
+        if (outOffset < 0 || outOffset > out.length || out.length - outOffset < outLen) {
             throw new DecoderException("Output array is not large enough to accommodate decoded data.");
         }
         // two characters form the hex value.
@@ -176,6 +179,7 @@ public class Hex implements BinaryEncoder, BinaryDecoder {
      * @since 1.15
      */
     public static char[] encodeHex(final byte[] data, final int dataOffset, final int dataLen, final boolean toLowerCase) {
+        validateEncodeSource(data, dataOffset, dataLen);
         return encodeHex(data, dataOffset, dataLen, toAlphabet(toLowerCase), new char[dataLen << 1], 0);
     }
 
@@ -191,6 +195,8 @@ public class Hex implements BinaryEncoder, BinaryDecoder {
      * @since 1.15
      */
     public static void encodeHex(final byte[] data, final int dataOffset, final int dataLen, final boolean toLowerCase, final char[] out, final int outOffset) {
+        validateEncodeSource(data, dataOffset, dataLen);
+        validateEncodeTarget(out, outOffset, dataLen);
         encodeHex(data, dataOffset, dataLen, toAlphabet(toLowerCase), out, outOffset);
     }
 
@@ -370,6 +376,40 @@ public class Hex implements BinaryEncoder, BinaryDecoder {
         return digit;
     }
 
+    /**
+     * Validates source array bounds for {@code encodeHex} before allocating or indexing.
+     *
+     * @param data       The source byte array.
+     * @param dataOffset Starting offset in {@code data}.
+     * @param dataLen    Number of bytes to encode.
+     */
+    private static void validateEncodeSource(final byte[] data, final int dataOffset, final int dataLen) {
+        Objects.requireNonNull(data, "data");
+        if (dataOffset < 0 || dataLen < 0 || dataOffset > data.length - dataLen) {
+            throw new ArrayIndexOutOfBoundsException(
+                    String.format("Invalid range [offset=%d, length=%d] for data array of length %d.", dataOffset, dataLen, data.length));
+        }
+        if (dataLen > Integer.MAX_VALUE >>> 1) {
+            throw new IllegalArgumentException(String.format("dataLen %,d exceeds maximum encodable length.", dataLen));
+        }
+    }
+
+    /**
+     * Validates target character array bounds for {@code encodeHex}.
+     *
+     * @param out       The destination char array.
+     * @param outOffset Starting offset in {@code out}.
+     * @param dataLen   Number of input bytes to encode.
+     */
+    private static void validateEncodeTarget(final char[] out, final int outOffset, final int dataLen) {
+        Objects.requireNonNull(out, "out");
+        final int requiredChars = dataLen << 1;
+        if (outOffset < 0 || outOffset > out.length || requiredChars > out.length - outOffset) {
+            throw new ArrayIndexOutOfBoundsException(
+                    String.format("Output array of length %d cannot hold %d hex chars at offset %d.", out.length, requiredChars, outOffset));
+        }
+    }
+
     private final Charset charset;
 
     /**
@@ -387,7 +427,7 @@ public class Hex implements BinaryEncoder, BinaryDecoder {
      * @since 1.7
      */
     public Hex(final Charset charset) {
-        this.charset = charset;
+        this.charset = Objects.requireNonNull(charset, "charset");
     }
 
     /**

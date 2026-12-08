@@ -655,6 +655,30 @@ class HexTest {
     }
 
     @Test
+    void testDecodeHexNegativeOutOffsetThrowsDecoderException() {
+        assertThrows(DecoderException.class, () -> Hex.decodeHex(new char[0], new byte[8], -1));
+        assertThrows(DecoderException.class, () -> Hex.decodeHex("4142".toCharArray(), new byte[2], -1));
+        assertThrows(NullPointerException.class, () -> Hex.decodeHex(null, new byte[2], 0));
+        assertThrows(NullPointerException.class, () -> Hex.decodeHex(new char[0], null, 0));
+    }
+
+    @Test
+    void testEncodeHexInvalidBoundsAndNullValidation() {
+        assertThrows(NullPointerException.class, () -> Hex.encodeHex((byte[]) null, 0, 0, true));
+        assertThrows(NullPointerException.class, () -> Hex.encodeHex((byte[]) null, 0, -1, true));
+        assertThrows(NullPointerException.class, () -> Hex.encodeHex(new byte[2], 0, 0, true, null, 0));
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> Hex.encodeHex(new byte[2], 0, -1, true));
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> Hex.encodeHex(new byte[2], 0, Integer.MIN_VALUE, true));
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> Hex.encodeHex(new byte[2], 0, 2, true, new char[2], 0));
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> Hex.encodeHex(new byte[2], 0, 1, true, new char[4], -1));
+    }
+
+    @Test
+    void testNullCharsetThrowsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> new Hex((Charset) null));
+    }
+
+    @Test
     void testGetCharset() {
         assertEquals(StandardCharsets.UTF_8, new Hex(StandardCharsets.UTF_8).getCharset());
     }

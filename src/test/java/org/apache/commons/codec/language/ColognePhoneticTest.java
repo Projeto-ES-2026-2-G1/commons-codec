@@ -18,6 +18,7 @@
 package org.apache.commons.codec.language;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -265,6 +266,19 @@ class ColognePhoneticTest extends AbstractStringEncoderTest<ColognePhonetic> {
     @Test
     void testVariationsMella() throws EncoderException {
         checkEncodingVariations("65", "mella", "milah", "moulla", "mellah", "muehle", "mule");
+    }
+
+    @Test
+    void testEncodeNullObjectThrowsEncoderException() {
+        assertThrows(EncoderException.class, () -> getStringEncoder().encode((Object) null));
+    }
+
+    @Test
+    void testIsEncodeEqualNullHandling() {
+        final ColognePhonetic encoder = getStringEncoder();
+        assertTrue(encoder.isEncodeEqual(null, null));
+        assertFalse(encoder.isEncodeEqual(null, "test"));
+        assertFalse(encoder.isEncodeEqual("test", null));
     }
 
     @Test

@@ -22,6 +22,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.BitSet;
+import java.util.Objects;
 
 import org.apache.commons.codec.BinaryDecoder;
 import org.apache.commons.codec.BinaryEncoder;
@@ -190,7 +191,7 @@ public class URLCodec implements BinaryEncoder, BinaryDecoder, StringEncoder, St
      * @param charset The default string charset to use.
      */
     public URLCodec(final String charset) {
-        this.charset = charset;
+        this.charset = Objects.requireNonNull(charset, "charset");
     }
 
     /**

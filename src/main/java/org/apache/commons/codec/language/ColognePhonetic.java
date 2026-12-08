@@ -19,6 +19,7 @@ package org.apache.commons.codec.language;
 
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.Objects;
 
 import org.apache.commons.codec.EncoderException;
 import org.apache.commons.codec.StringEncoder;
@@ -399,8 +400,9 @@ public class ColognePhonetic implements StringEncoder {
     @Override
     public Object encode(final Object object) throws EncoderException {
         if (!(object instanceof String)) {
+            final String actualType = object == null ? "null" : object.getClass().getName();
             throw new EncoderException(String.format("This method's parameter was expected to be of the type %s. But actually it was of the type %s.",
-                    String.class.getName(), object.getClass().getName()));
+                    String.class.getName(), actualType));
         }
         return encode((String) object);
     }
@@ -418,7 +420,7 @@ public class ColognePhonetic implements StringEncoder {
      * @return {@code true} if the encoding the first string equals the encoding of the second string, {@code false} otherwise.
      */
     public boolean isEncodeEqual(final String text1, final String text2) {
-        return colognePhonetic(text1).equals(colognePhonetic(text2));
+        return Objects.equals(colognePhonetic(text1), colognePhonetic(text2));
     }
 
     /**

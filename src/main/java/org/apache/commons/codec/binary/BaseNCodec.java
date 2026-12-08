@@ -68,15 +68,16 @@ public abstract class BaseNCodec implements BinaryEncoder, BinaryDecoder {
          * @return A clone of the array or the default array if the array is null.
          */
         static byte[] clone(final byte[] array, final byte[] defaultArray) {
-            return array != null ? array.clone() : defaultArray;
+            return array != null ? array.clone() : defaultArray != null ? defaultArray.clone() : null;
         }
 
         private int unencodedBlockSize;
         private int encodedBlockSize;
         private CodecPolicy decodingPolicy = DECODING_POLICY_DEFAULT;
         private int lineLength;
-        private byte[] lineSeparator = CHUNK_SEPARATOR;
+        private byte[] lineSeparator = CHUNK_SEPARATOR.clone();
         private final byte[] defaultEncodeTable;
+        private final byte[] defaultDecodeTable;
         private byte[] encodeTable;
         private byte[] decodeTable;
 
@@ -84,8 +85,14 @@ public abstract class BaseNCodec implements BinaryEncoder, BinaryDecoder {
         private byte padding = PAD_DEFAULT;
 
         AbstractBuilder(final byte[] defaultEncodeTable) {
+            this(defaultEncodeTable, null);
+        }
+
+        AbstractBuilder(final byte[] defaultEncodeTable, final byte[] defaultDecodeTable) {
             this.defaultEncodeTable = defaultEncodeTable;
+            this.defaultDecodeTable = defaultDecodeTable;
             this.encodeTable = defaultEncodeTable;
+            this.decodeTable = defaultDecodeTable;
         }
 
         /**
@@ -126,7 +133,7 @@ public abstract class BaseNCodec implements BinaryEncoder, BinaryDecoder {
         }
 
         byte[] getLineSeparator() {
-            return lineSeparator;
+            return lineSeparator.clone();
         }
 
         byte getPadding() {
@@ -140,12 +147,12 @@ public abstract class BaseNCodec implements BinaryEncoder, BinaryDecoder {
         /**
          * Sets the decode table.
          *
-         * @param decodeTable The decode table.
+         * @param decodeTable The decode table, null resets to the default.
          * @return {@code this} instance.
          * @since 1.20.0
          */
         public B setDecodeTable(final byte[] decodeTable) {
-            this.decodeTable = clone(decodeTable, null);
+            this.decodeTable = clone(decodeTable, defaultDecodeTable);
             return asThis();
         }
 
@@ -156,7 +163,7 @@ public abstract class BaseNCodec implements BinaryEncoder, BinaryDecoder {
          * @return {@code this} instance.
          */
         B setDecodeTableRaw(final byte[] decodeTable) {
-            this.decodeTable = decodeTable;
+            this.decodeTable = decodeTable != null ? decodeTable : defaultDecodeTable;
             return asThis();
         }
 
@@ -550,7 +557,7 @@ public abstract class BaseNCodec implements BinaryEncoder, BinaryDecoder {
         this.pad = builder.padding;
         this.decodingPolicy = Objects.requireNonNull(builder.decodingPolicy, "codecPolicy");
         this.encodeTable = Objects.requireNonNull(builder.getEncodeTable(), "builder.getEncodeTable()");
-        this.decodeTable = builder.getDecodeTable();
+        this.decodeTable = Objects.requireNonNull(builder.getDecodeTable(), "builder.getDecodeTable()");
     }
 
     /**

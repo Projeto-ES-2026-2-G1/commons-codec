@@ -24,6 +24,7 @@ import java.nio.charset.IllegalCharsetNameException;
 import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnsupportedCharsetException;
 import java.util.BitSet;
+import java.util.Objects;
 
 import org.apache.commons.codec.BinaryDecoder;
 import org.apache.commons.codec.BinaryEncoder;
@@ -331,7 +332,7 @@ public class QuotedPrintableCodec implements BinaryEncoder, BinaryDecoder, Strin
      * @since 1.10
      */
     public QuotedPrintableCodec(final Charset charset, final boolean strict) {
-        this.charset = charset;
+        this.charset = Objects.requireNonNull(charset, "charset");
         this.strict = strict;
     }
 

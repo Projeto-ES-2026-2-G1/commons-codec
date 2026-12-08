@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnsupportedCharsetException;
 
@@ -165,6 +166,12 @@ class QuotedPrintableCodecTest {
         final String expected = "This is a example of a quoted=3Dprintable text file. There is no tt";
 
         assertEquals(expected, new QuotedPrintableCodec(true).encode(plain));
+    }
+
+    @Test
+    void testNullCharsetConstructorThrowsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> new QuotedPrintableCodec((Charset) null));
+        assertThrows(NullPointerException.class, () -> new QuotedPrintableCodec((Charset) null, true));
     }
 
     @Test

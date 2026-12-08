@@ -591,6 +591,20 @@ class Base32Test {
         // assertEquals(b[0], codec.decode(b[1]));
     }
 
+    @Test
+    void testBuilderSetDecodeTableNullResetsDefault() {
+        final Base32 base32 = Base32.builder().setDecodeTable(null).get();
+        assertArrayEquals("hello".getBytes(CHARSET_UTF8), base32.decode(base32.encode("hello".getBytes(CHARSET_UTF8))));
+    }
+
+    @Test
+    void testDefensiveCopyLineSeparator() {
+        final Base32 base32 = Base32.builder().setLineLength(8).get();
+        final byte[] sepCopy = base32.getLineSeparator();
+        sepCopy[0] = 'A';
+        assertArrayEquals(BaseNCodec.CHUNK_SEPARATOR, base32.getLineSeparator());
+    }
+
     @ParameterizedTest
     @MethodSource("rangeProvider")
     void testSingleCharEncoding(final int i) {
