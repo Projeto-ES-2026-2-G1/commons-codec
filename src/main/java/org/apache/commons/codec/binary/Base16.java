@@ -64,9 +64,7 @@ public class Base16 extends BaseNCodec {
          * Constructs a new instance.
          */
         public Builder() {
-            super(null);
-            setDecodeTable(UPPER_CASE_DECODE_TABLE);
-            setEncodeTable(UPPER_CASE_ENCODE_TABLE);
+            super(UPPER_CASE_ENCODE_TABLE, UPPER_CASE_DECODE_TABLE);
             setEncodedBlockSize(BYTES_PER_ENCODED_BLOCK);
             setUnencodedBlockSize(BYTES_PER_UNENCODED_BLOCK);
             setLineLength(0);

@@ -84,9 +84,7 @@ public class Base32 extends BaseNCodec {
          * Alphabet</a>.
          */
         public Builder() {
-            super(ENCODE_TABLE);
-            setDecodeTableRaw(DECODE_TABLE);
-            setEncodeTableRaw(ENCODE_TABLE);
+            super(ENCODE_TABLE, DECODE_TABLE);
             setEncodedBlockSize(BYTES_PER_ENCODED_BLOCK);
             setUnencodedBlockSize(BYTES_PER_UNENCODED_BLOCK);
         }
@@ -779,7 +777,7 @@ public class Base32 extends BaseNCodec {
      * @return The line separator.
      */
     byte[] getLineSeparator() {
-        return lineSeparator;
+        return lineSeparator != null ? lineSeparator.clone() : null;
     }
 
     /**

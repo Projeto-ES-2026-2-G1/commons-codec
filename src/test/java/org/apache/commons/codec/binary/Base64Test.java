@@ -1683,6 +1683,25 @@ class Base64Test {
         }
     }
 
+    @Test
+    void testBuilderSetDecodeTableNullResetsDefault() {
+        final Base64 base64 = Base64.builder().setDecodeTable(null).get();
+        assertArrayEquals("hello".getBytes(CHARSET_UTF8), base64.decode(base64.encode("hello".getBytes(CHARSET_UTF8))));
+        final Base64 base64Raw = Base64.builder().setDecodeTableRaw(null).get();
+        assertArrayEquals("hello".getBytes(CHARSET_UTF8), base64Raw.decode("aGVsbG8="));
+    }
+
+    @Test
+    void testDefensiveCopyStaticAndSeparatorArrays() {
+        final byte[] tableCopy = Base64.toUrlSafeEncodeTable(false);
+        tableCopy[0] = BaseNCodec.PAD_DEFAULT;
+        final Base64 base64 = Base64.builder().setLineLength(4).get();
+        assertEquals("aGVsbG8=", Base64.encodeBase64String("hello".getBytes(CHARSET_UTF8)));
+        final byte[] sepCopy = base64.getLineSeparator();
+        sepCopy[0] = 'A';
+        assertArrayEquals(BaseNCodec.CHUNK_SEPARATOR, base64.getLineSeparator());
+    }
+
     private String toString(final byte[] data) {
         return org.apache.commons.lang3.StringUtils.join(data, ',');
     }

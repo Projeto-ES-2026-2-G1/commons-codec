@@ -103,9 +103,7 @@ public class Base64 extends BaseNCodec {
          * Constructs a new instance.
          */
         public Builder() {
-            super(STANDARD_ENCODE_TABLE);
-            setDecodeTableRaw(DECODE_TABLE);
-            setEncodeTableRaw(STANDARD_ENCODE_TABLE);
+            super(STANDARD_ENCODE_TABLE, DECODE_TABLE);
             setEncodedBlockSize(BYTES_PER_ENCODED_BLOCK);
             setUnencodedBlockSize(BYTES_PER_UNENCODED_BLOCK);
         }
@@ -788,7 +786,7 @@ public class Base64 extends BaseNCodec {
     }
 
     static byte[] toUrlSafeEncodeTable(final boolean urlSafe) {
-        return urlSafe ? URL_SAFE_ENCODE_TABLE : STANDARD_ENCODE_TABLE;
+        return (urlSafe ? URL_SAFE_ENCODE_TABLE : STANDARD_ENCODE_TABLE).clone();
     }
 
     /**
@@ -1143,7 +1141,7 @@ public class Base64 extends BaseNCodec {
      * @return The line separator.
      */
     byte[] getLineSeparator() {
-        return lineSeparator;
+        return lineSeparator != null ? lineSeparator.clone() : null;
     }
 
     /**

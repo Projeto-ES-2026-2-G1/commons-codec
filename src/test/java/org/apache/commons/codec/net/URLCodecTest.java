@@ -251,6 +251,11 @@ class URLCodecTest {
         validateState(urlCodec);
     }
 
+    @Test
+    void testNullCharsetConstructorThrowsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> new URLCodec(null));
+    }
+
     private void validateState(final URLCodec urlCodec) {
         // no tests for now.
     }

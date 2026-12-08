@@ -61,8 +61,7 @@ public class Base58 extends BaseNCodec {
          * Constructs a new Base58 builder.
          */
         public Builder() {
-            super(ENCODE_TABLE);
-            setDecodeTable(DECODE_TABLE);
+            super(ENCODE_TABLE, DECODE_TABLE);
         }
 
         /**
