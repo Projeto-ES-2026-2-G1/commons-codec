@@ -932,25 +932,16 @@ public class Base64 extends BaseNCodec {
         }
         this.isStandardEncodeTable = Arrays.equals(encTable, STANDARD_ENCODE_TABLE);
         this.isUrlSafe = Arrays.equals(encTable, URL_SAFE_ENCODE_TABLE);
-        // TODO could be simplified if there is no requirement to reject invalid line sep when length <=0
-        // @see test case Base64Test.testConstructors()
-        if (builder.getLineSeparator().length > 0) {
-            final byte[] lineSeparatorB = builder.getLineSeparator();
-            if (containsAlphabetOrPad(lineSeparatorB)) {
-                final String sep = StringUtils.newStringUtf8(lineSeparatorB);
-                throw new IllegalArgumentException("lineSeparator must not contain base64 characters: [" + sep + "]");
-            }
-            if (builder.getLineLength() > 0) { // null line-sep forces no chunking rather than throwing IAE
-                this.encodeSize = BYTES_PER_ENCODED_BLOCK + lineSeparatorB.length;
-                this.lineSeparator = lineSeparatorB;
-            } else {
-                this.encodeSize = BYTES_PER_ENCODED_BLOCK;
-                this.lineSeparator = null;
-            }
-        } else {
-            this.encodeSize = BYTES_PER_ENCODED_BLOCK;
-            this.lineSeparator = null;
+        final byte[] lineSeparatorB = builder.getLineSeparator();
+        // An invalid line separator is rejected when chunking is disabled
+        if (lineSeparatorB.length > 0 && containsAlphabetOrPad(lineSeparatorB)) {
+            final String sep = StringUtils.newStringUtf8(lineSeparatorB);
+            throw new IllegalArgumentException("lineSeparator must not contain base64 characters: [" + sep + "]");
         }
+        // A null/empty line separator or a line length <= 0 forces no chunking rather than throwing IAE
+        final boolean chunked = lineSeparatorB.length > 0 && builder.getLineLength() > 0;
+        this.encodeSize = chunked ? BYTES_PER_ENCODED_BLOCK + lineSeparatorB.length : BYTES_PER_ENCODED_BLOCK;
+        this.lineSeparator = chunked ? lineSeparatorB : null;
     }
 
     /**
